@@ -21,6 +21,8 @@ The Sorting Visualizer project aims to develop a responsive web platform that vi
 - Adjust the speed of execution according to your preference.
 - Start, pause, and reset the execution as needed.
 - Generate a random array of numbers for sorting.
+- See how each algorithm works, with best, average and worst time, extra space and stability for these implementations.
+- Speed is a multiplier: each comparison takes 1500 ms ÷ speed and each swap 3000 ms ÷ speed, shown next to the legend.
 
 ## Technologies Used
 
