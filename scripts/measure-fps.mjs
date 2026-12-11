@@ -36,7 +36,9 @@ async function recordFrames(seconds) {
     requestAnimationFrame(tick);
   });
   const gaps = frames.slice(1).map((t, i) => t - frames[i]);
-  const swaps = [...document.body.innerText.matchAll(/Swaps: (\d+)/g)].map((m) => +m[1]);
+  const swaps = [...document.querySelectorAll('[role=tabpanel]:not([hidden]) dl > div:first-child dd')].map(
+    (dd) => +dd.textContent,
+  );
   return { gaps, longTasks, swaps };
 }
 
@@ -49,28 +51,20 @@ async function measure(browser, cpuSlowdown, size) {
   await page.locator('[role=tab]::-p-text(All)').click();
   const input = Array.from({ length: size }, (_, i) => size - i).join(','); // reversed: worst case for most sorts
   // Type key by key: locator.fill() sets the value without updating the app's state.
-  await page.click('#outlined-basic');
+  await page.click('#array-input');
   await page.keyboard.down('Control');
   await page.keyboard.press('KeyA');
   await page.keyboard.up('Control');
   await page.keyboard.press('Backspace');
   await page.keyboard.type(input);
-  const bars = await page.$eval(
-    '[role=tabpanel]:not([hidden])',
-    (el) => (el.innerText.match(/^\d+$/gm) ?? []).length,
-  );
+  const bars = await page.$$eval('[role=tabpanel]:not([hidden]) [data-bar]', (els) => els.length);
   if (bars !== size * 6) throw new Error(`expected ${size * 6} bars on screen, found ${bars}`);
   await page.focus('[role=slider]');
   await page.keyboard.press('End');
   const speed = await page.$eval('[role=slider]', (el) => el.getAttribute('aria-valuenow'));
   if (speed !== '10') throw new Error(`speed slider at ${speed}, expected 10`);
 
-  // The play icon is the first icon next to the speed slider.
-  const play = await page.evaluateHandle(() => {
-    const slider = document.querySelector('[role=slider]');
-    return [...slider.closest('div').parentElement.querySelectorAll('svg')].find((s) => !slider.contains(s));
-  });
-  await play.click();
+  await page.click('#play-button');
   const { gaps, longTasks, swaps } = await page.evaluate(recordFrames, SECONDS);
   await page.close();
 

@@ -5,21 +5,23 @@ import { useControls, useData } from "../common/store";
 import shallow from "zustand/shallow";
 import { SortManager } from "./visualizer/SortManager";
 
-const FlexWrap = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: 100%;
-  column-gap: 10px;
-  row-gap: 10px;
-
-  & > div {
-    max-width: 100%;
-    min-width: 375px;
-  }
+const Grid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
 `;
 
-const flexCenter = { display: "flex", justifyContent: "center" };
+const Single = styled.div`
+  max-width: 960px;
+  margin: 0 auto;
+`;
+
+const Empty = styled.p`
+  margin: 48px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+`;
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -31,7 +33,7 @@ function TabPanel(props) {
       id={`scrollable-auto-tabpanel-${index}`}
       aria-labelledby={`scrollable-auto-tab-${index}`}
       {...other}
-      style={{ maxWidth: "100%" }}
+      style={{ width: "100%" }}
     >
       {value === index && children}
     </div>
@@ -51,34 +53,33 @@ export function AlgoDisplay() {
   }, [algorithm]);
 
   if (sortingArray.length === 0)
-    return (
-      <h3 style={flexCenter}>
-        Please enter input array or use generate button
-      </h3>
-    );
+    return <Empty>Enter some numbers, or press Generate</Empty>;
 
   return (
-    <div style={flexCenter}>
+    <div>
       {sortingAlgorithms.map((algoInfo, idx) => (
         <TabPanel value={algorithm} index={idx} key={algoInfo.name}>
-          <SortManager
-            array={sortingArray}
-            sortFunction={algoInfo.component}
-            sortingAlgorithmName={algoInfo.name}
-          />
+          <Single>
+            <SortManager
+              array={sortingArray}
+              sortFunction={algoInfo.component}
+              sortingAlgorithmName={algoInfo.name}
+            />
+          </Single>
         </TabPanel>
       ))}
       <TabPanel value={algorithm} index={sortingAlgorithms.length}>
-        <FlexWrap>
+        <Grid>
           {sortingAlgorithms.map((algoInfo) => (
             <SortManager
               array={sortingArray}
               sortFunction={algoInfo.component}
               sortingAlgorithmName={algoInfo.name}
               key={algoInfo.name}
+              compact
             />
           ))}
-        </FlexWrap>
+        </Grid>
       </TabPanel>
     </div>
   );

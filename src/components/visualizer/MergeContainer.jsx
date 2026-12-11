@@ -7,6 +7,7 @@ import {
   swapAnimation,
   moveAnimation,
 } from "../../common/styles";
+import { Axis, BarContent } from "./ArrayContainer";
 import { useControls } from "../../common/store";
 
 let swapTime = useControls.getState().swapTime;
@@ -44,6 +45,8 @@ export function MergeContainer({
   destination,
   hightlightedIndices,
   sortedIndices,
+  compact,
+  showValues,
 }) {
   const [items, setItems] = useState([...array]);
 
@@ -57,21 +60,17 @@ export function MergeContainer({
     setItems([...array]);
   }, [array]);
 
-  function getBackgroundColor(i) {
-    if (sortedIndices.includes(i)) {
-      return sortedColor;
-    }
+  const max = Math.max(...items);
 
-    if (hightlightedIndices.includes(i)) {
-      return comparisionColor;
-    }
-
-    return "";
+  function getColor(i) {
+    if (sortedIndices.includes(i)) return sortedColor;
+    if (hightlightedIndices.includes(i)) return comparisionColor;
+    return undefined;
   }
 
   return (
     <>
-      <ArrayHolder>
+      <ArrayHolder compact={compact}>
         {items.map((value, i) => {
           if (i === destination) {
             return (
@@ -79,11 +78,11 @@ export function MergeContainer({
                 key={i + ":" + value}
                 style={{
                   order: source + 1,
-                  backgroundColor: getBackgroundColor(i),
+                  color: getColor(i),
                 }}
                 distance={source - destination}
               >
-                {value}
+                <BarContent value={value} max={max} showValues={showValues} />
               </AnimatedItem>
             );
           } else if (i > destination && i <= source) {
@@ -92,11 +91,11 @@ export function MergeContainer({
                 key={i + ":" + value}
                 style={{
                   order: i,
-                  backgroundColor: getBackgroundColor(i),
-                  transform: "translate(50px)",
+                  color: getColor(i),
+                  transform: "translate(100%, 0)",
                 }}
               >
-                {value}
+                <BarContent value={value} max={max} showValues={showValues} />
               </MoveItem>
             );
           } else {
@@ -105,15 +104,16 @@ export function MergeContainer({
                 key={i + ":" + value}
                 style={{
                   order: i,
-                  backgroundColor: getBackgroundColor(i),
+                  color: getColor(i),
                 }}
               >
-                {value}
+                <BarContent value={value} max={max} showValues={showValues} />
               </ArrayItem>
             );
           }
         })}
       </ArrayHolder>
+      <Axis length={items.length} showValues={showValues} />
     </>
   );
 }
