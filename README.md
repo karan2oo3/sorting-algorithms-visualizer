@@ -4,7 +4,7 @@
 
 ![Six sorting algorithms running side by side](docs/demo.gif)
 
-The Sorting Visualizer project aims to develop a responsive web platform that visually represents various sorting algorithms, including Bubble Sort, Selection Sort, and Merge Sort. The platform will feature a box or bar graph displaying unsorted data that users can sort using different algorithms.
+The Sorting Visualizer project aims to develop a responsive web platform that visually represents various sorting algorithms, including Bubble Sort, Selection Sort, and Merge Sort. Each value is drawn as a bar, and the bars are colored as the algorithm compares, swaps and settles them.
 
 
 ## Key Benefits
@@ -25,7 +25,8 @@ The Sorting Visualizer project aims to develop a responsive web platform that vi
 ## Technologies Used
 
 - React with hooks for the user interface.
-- Styled components and React Material for CSS styling and pre-built components.
+- Styled components and Material UI v4 (themed) for styling and form controls.
+- Geist and Geist Mono type.
 - Zustand, a hooks-based state management library.
 - Vite as the bundler.
 
@@ -47,7 +48,7 @@ npm run build    # outputs dist/
 
 ## Performance
 
-With the default and generated array sizes, at least 99.8% of frames in the six-sort view finish within the 60 FPS budget (16.7 ms), including with the CPU slowed down 4×. With 60 bars and a 6× slowdown, 12% of frames run over. Method and full results: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Measure again with `npm run measure:fps` (needs a local Chrome).
+With the default and generated array sizes, at least 99.7% of frames in the six-sort view finish within the 60 FPS budget (16.7 ms), including with the CPU slowed down 4×. With 60 bars and a 6× slowdown, 9% of frames run over. Method and full results: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Measure again with `npm run measure:fps` (needs a local Chrome).
 
 ## License
 
