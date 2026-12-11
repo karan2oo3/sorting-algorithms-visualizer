@@ -45,6 +45,10 @@ npm run dev      # http://localhost:3000
 npm run build    # outputs dist/
 ```
 
+## Performance
+
+With the default and generated array sizes, at least 99.8% of frames in the six-sort view finish within the 60 FPS budget (16.7 ms), including with the CPU slowed down 4×. With 60 bars and a 6× slowdown, 12% of frames run over. Method and full results: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Measure again with `npm run measure:fps` (needs a local Chrome).
+
 ## License
 
 [MIT](LICENSE)
