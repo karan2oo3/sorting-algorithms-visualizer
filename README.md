@@ -1,5 +1,9 @@
 # Sorting-Algorithms-Visualizer
 
+**Live demo:** https://sorting-algorithms-visualizer-phi.vercel.app
+
+![Six sorting algorithms running side by side](docs/demo.gif)
+
 The Sorting Visualizer project aims to develop a responsive web platform that visually represents various sorting algorithms, including Bubble Sort, Selection Sort, and Merge Sort. The platform will feature a box or bar graph displaying unsorted data that users can sort using different algorithms.
 
 
@@ -30,5 +34,19 @@ The Sorting Visualizer project aims to develop a responsive web platform that vi
 - Animations are implemented using pure CSS and follow the FLIP principle.
 - Flex is utilized for array display and manipulation of positions, leveraging the flex order property.
 - JavaScript async generators are heavily used to control the execution of algorithms.
+
+## Run locally
+
+Requires Node.js. Use a clean install: a `node_modules` folder copied from another machine or OS breaks the build.
+
+```powershell
+npm ci
+npm run dev      # http://localhost:3000
+npm run build    # outputs dist/
+```
+
+## License
+
+[MIT](LICENSE)
 
 
