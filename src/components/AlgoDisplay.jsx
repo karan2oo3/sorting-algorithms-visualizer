@@ -4,6 +4,7 @@ import { sortingAlgorithms } from "../common/config";
 import { useControls, useData } from "../common/store";
 import shallow from "zustand/shallow";
 import { SortManager } from "./visualizer/SortManager";
+import { AlgoInfo, ComplexityTable } from "./AlgoInfo";
 
 const Grid = styled.div`
   display: grid;
@@ -65,6 +66,7 @@ export function AlgoDisplay() {
               sortFunction={algoInfo.component}
               sortingAlgorithmName={algoInfo.name}
             />
+            <AlgoInfo algo={algoInfo} />
           </Single>
         </TabPanel>
       ))}
@@ -80,6 +82,7 @@ export function AlgoDisplay() {
             />
           ))}
         </Grid>
+        <ComplexityTable algorithms={sortingAlgorithms} />
       </TabPanel>
     </div>
   );

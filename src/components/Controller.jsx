@@ -63,7 +63,7 @@ const SpeedGroup = styled.div`
     font-family: var(--mono);
     font-variant-numeric: tabular-nums;
     color: var(--text);
-    min-width: 2ch;
+    min-width: 3ch;
     text-align: right;
   }
 `;
@@ -89,6 +89,11 @@ const Legend = styled.ul`
     height: 10px;
     border-radius: 3px;
   }
+  & li.timing {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
 `;
 
 const legend = [
@@ -105,8 +110,8 @@ export function Controller() {
 
   const [isPausing, setIsPausing] = useState(false);
 
-  const [progress, speed] = useControls(
-    (state) => [state.progress, state.speed],
+  const [progress, speed, compareTime, swapTime] = useControls(
+    (state) => [state.progress, state.speed, state.compareTime, state.swapTime],
     shallow
   );
 
@@ -212,7 +217,7 @@ export function Controller() {
               min={1}
               max={10}
             />
-            <output>{speed}</output>
+            <output>{speed}×</output>
           </SpeedGroup>
 
           {getProgressButton()}
@@ -228,6 +233,9 @@ export function Controller() {
             {label}
           </li>
         ))}
+        <li className="timing" aria-live="polite">
+          {Math.round(compareTime)} ms per comparison · {Math.round(swapTime)} ms per swap
+        </li>
       </Legend>
     </div>
   );
