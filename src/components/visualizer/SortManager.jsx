@@ -4,7 +4,6 @@ import { ArrayContainer } from "./ArrayContainer";
 import { MergeContainer } from "./MergeContainer";
 import { InfoFooter } from "./InfoFooter";
 import { Timer } from "./Timer";
-import Card from "@material-ui/core/Card";
 import { delay } from "../../common/helper";
 import shallow from "zustand/shallow";
 import { useControls, useData } from "../../common/store";
@@ -21,29 +20,41 @@ useControls.subscribe(
   shallow
 );
 
-const Container = styled(Card)`
-  padding: 10px;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+const Container = styled.section`
+  min-width: 0;
+  padding: 16px 20px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 `;
 
 const AlgoHeaderBar = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  column-gap: 20px;
+  align-items: baseline;
+  column-gap: 16px;
+  margin-bottom: 12px;
+`;
+
+const Title = styled.h2`
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
 `;
 
 const TimerDiv = styled.div`
-  display: flex;
-  column-gap: 5px;
-  min-width: 8rem;
-  justify-content: flex-end;
+  font: 400 12px/16px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
 `;
 
 export const SortManager = React.memo(function ({
   array,
   sortFunction,
   sortingAlgorithmName,
+  compact = false,
 }) {
   const [swapIndices, setSwapIndices] = useState([-1, -1]);
   const [hightlightedIndices, setHightlightedIndices] = useState([-1, -1]);
@@ -152,6 +163,9 @@ export const SortManager = React.memo(function ({
     sortedIndices.current.push(...indices);
   }
 
+  // Value labels only fit when each bar has roughly 24px or more.
+  const showValues = algoArray.current.length <= (compact ? 14 : 32);
+
   const mergeContainer = (
     <MergeContainer
       array={algoArray.current}
@@ -159,6 +173,8 @@ export const SortManager = React.memo(function ({
       destination={swapIndices[1]}
       hightlightedIndices={hightlightedIndices}
       sortedIndices={sortedIndices.current}
+      compact={compact}
+      showValues={showValues}
     />
   );
   const arrayContainer = (
@@ -169,20 +185,17 @@ export const SortManager = React.memo(function ({
       pivot={pivot.current}
       highlightIndices={hightlightedIndices}
       sortedIndices={sortedIndices.current}
+      compact={compact}
+      showValues={showValues}
     />
   );
 
   return (
     <Container>
       <AlgoHeaderBar>
-        <strong>{sortingAlgorithmName}</strong>
-        <TimerDiv>
-          <span>Time:</span>
-          <strong>
-            <Timer
-              isAlgoExecutionOver={isAlgoExecutionOver.current}
-            />
-          </strong>
+        <Title>{sortingAlgorithmName.replace(/Sort$/, " sort")}</Title>
+        <TimerDiv aria-label="Elapsed time">
+          <Timer isAlgoExecutionOver={isAlgoExecutionOver.current} />
         </TimerDiv>
       </AlgoHeaderBar>
       {sortingAlgorithmName === "MergeSort" ? mergeContainer : arrayContainer}

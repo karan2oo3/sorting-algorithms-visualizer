@@ -36,7 +36,8 @@ export function Timer({ isAlgoExecutionOver }) {
     }
   }, [seconds]);
 
+  // milliSeconds counts tenths of a second
   return `${minutes.toString().padStart(2, 0)}:${seconds
     .toString()
-    .padStart(2, 0)}:${milliSeconds} s`;
+    .padStart(2, 0)}.${milliSeconds}`;
 }

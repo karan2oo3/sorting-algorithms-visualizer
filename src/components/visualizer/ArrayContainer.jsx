@@ -17,6 +17,9 @@ useControls.subscribe(
 import {
   ArrayHolder,
   ArrayItem,
+  Bar,
+  BarValue,
+  IndexAxis,
   sourceAnimation,
   destinationAnimation,
 } from "../../common/styles";
@@ -31,6 +34,30 @@ const Destination = styled(ArrayItem)`
     ${() => swapTime / 1000}s forwards;
 `;
 
+const LABEL_SPACE = 20; // value label height + gap above each bar
+
+// Bar contents shared by every slot: optional value label, then the bar itself.
+export const BarContent = React.memo(function BarContent({ value, max, showValues }) {
+  const ratio = max > 0 ? value / max : 0;
+  const reserved = showValues ? LABEL_SPACE : 0;
+  return (
+    <>
+      {showValues && <BarValue>{value}</BarValue>}
+      <Bar data-bar style={{ height: `calc((100% - ${reserved}px) * ${ratio})` }} />
+    </>
+  );
+});
+
+export const Axis = React.memo(function Axis({ length, showValues }) {
+  return (
+    <IndexAxis aria-hidden="true">
+      {Array.from({ length }, (_, i) => (
+        <span key={i}>{showValues || i % 5 === 0 ? i : ""}</span>
+      ))}
+    </IndexAxis>
+  );
+});
+
 export function ArrayContainer({
   array,
   source,
@@ -38,66 +65,57 @@ export function ArrayContainer({
   pivot = -1,
   highlightIndices,
   sortedIndices,
+  compact,
+  showValues,
 }) {
+  const max = Math.max(...array);
 
-  function getBackgroundColor(i) {
-    if (i === pivot) {
-      return pivotColor;
-    }
-
-    if (highlightIndices.includes(i)) {
-      return comparisionColor;
-    }
-
-    if (sortedIndices.includes(i)) {
-      return sortedColor;
-    }
-    return "";
+  function getColor(i) {
+    if (i === pivot) return pivotColor;
+    if (highlightIndices.includes(i)) return comparisionColor;
+    if (sortedIndices.includes(i)) return sortedColor;
+    return undefined;
   }
 
   return (
-    <ArrayHolder>
-      {array.map((value, i) => {
-        if (i === source) {
+    <>
+      <ArrayHolder compact={compact}>
+        {array.map((value, i) => {
+          const content = <BarContent value={value} max={max} showValues={showValues} />;
+          if (i === source) {
+            return (
+              <Source
+                key={i + ":" + source + ":" + destination + ":" + value}
+                distance={destination - source}
+                style={{ order: destination, color: getColor(i) }}
+              >
+                {content}
+              </Source>
+            );
+          }
+          if (i === destination) {
+            return (
+              <Destination
+                key={i + ":" + destination + ":" + source + ":" + value}
+                distance={destination - source}
+                style={{ order: source, color: getColor(i) }}
+              >
+                {content}
+              </Destination>
+            );
+          }
           return (
-            <Source
-              key={i + ":" + source + ":" + destination + ":" + value}
-              distance={destination - source}
-              style={{
-                order: destination,
-                backgroundColor: getBackgroundColor(i),
-              }}
+            // Stable key: bars that are not moving stay mounted between steps.
+            <ArrayItem
+              key={i + ":" + value}
+              style={{ order: i, color: getColor(i) }}
             >
-              {value}
-            </Source>
+              {content}
+            </ArrayItem>
           );
-        }
-        if (i === destination) {
-          return (
-            <Destination
-              key={i + ":" + destination + ":" + source + ":" + value}
-              distance={destination - source}
-              style={{
-                order: source,
-                backgroundColor: getBackgroundColor(i),
-              }}
-            >
-              {value}
-            </Destination>
-          );
-        }
-        return (
-          <ArrayItem
-            key={i + ":" + destination + ":" + source + ":" + value}
-            style={{
-              order: i,
-              backgroundColor: getBackgroundColor(i),
-            }}
-          >
-            {value}
-          </ArrayItem>
-        );
-      })}
-    </ArrayHolder>
+        })}
+      </ArrayHolder>
+      <Axis length={array.length} showValues={showValues} />
+    </>
   );
 }

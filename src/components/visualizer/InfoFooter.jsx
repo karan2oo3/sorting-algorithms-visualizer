@@ -1,16 +1,38 @@
 import React from "react";
 import styled from "styled-components";
 
-const InfoFlex = styled.div`
+const InfoFlex = styled.dl`
   display: flex;
-  justify-content: space-between;
+  column-gap: 20px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+
+  & > div {
+    display: flex;
+    column-gap: 8px;
+  }
+  & dt {
+    color: var(--text-secondary);
+  }
+  & dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
 `;
 
-export function InfoFooter({ swapCount, comparisionCount, children }) {
+export function InfoFooter({ swapCount, comparisionCount }) {
   return (
     <InfoFlex>
-      <div>Swaps: <strong>{swapCount}</strong></div>
-      <div>Comparisions: <strong>{comparisionCount}</strong></div>
+      <div>
+        <dt>Swaps</dt>
+        <dd>{swapCount}</dd>
+      </div>
+      <div>
+        <dt>Comparisons</dt>
+        <dd>{comparisionCount}</dd>
+      </div>
     </InfoFlex>
   );
 }

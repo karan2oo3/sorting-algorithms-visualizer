@@ -8,10 +8,10 @@ import { MergeSort } from "../sortFunctions/MergeSort";
 
 
 // colors setting
-export const comparisionColor = "pink";
-export const swapColor = "yellow";
-export const sortedColor = "springgreen";
-export const pivotColor = "sandybrown";
+export const comparisionColor = "#d97706";
+export const swapColor = "#dc4a32";
+export const sortedColor = "#2f55d4";
+export const pivotColor = "#171717";
 
 // time setting
 export let swapTime = 1000;

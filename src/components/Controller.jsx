@@ -1,14 +1,18 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 
-import { VscDebugStart } from "react-icons/vsc";
-import { VscDebugRestart } from "react-icons/vsc";
-import { ImPause } from "react-icons/im";
+import { FiPause, FiPlay, FiRotateCcw, FiShuffle } from "react-icons/fi";
 
 import Slider from "@material-ui/core/Slider";
 import TextField from "@material-ui/core/TextField";
 import Button from "@material-ui/core/Button";
 import { delay } from "../common/helper";
+import {
+  comparisionColor,
+  swapColor,
+  pivotColor,
+  sortedColor,
+} from "../common/config";
 
 import shallow from "zustand/shallow";
 import { useControls, useData } from "../common/store";
@@ -19,27 +23,83 @@ import {
 } from "../common/helper";
 
 const ControlBar = styled.div`
-  font-size: 2rem;
   display: flex;
   align-items: center;
-  margin: 15px 0;
   flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 `;
 
 const ArrayBar = styled.div`
   display: flex;
   align-items: center;
-  flex-basis: 60%;
-  flex-grow: 1;
-  min-width: 300px;
+  column-gap: 12px;
+  flex: 1 1 420px;
+  min-width: 0;
 `;
 
 const ExecutionBar = styled.div`
   display: flex;
   align-items: center;
-  flex-basis: 40%;
-  flex-grow: 1;
+  column-gap: 12px;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  row-gap: 12px;
 `;
+
+const SpeedGroup = styled.div`
+  display: flex;
+  align-items: center;
+  column-gap: 12px;
+  width: 240px;
+  font-size: 13px;
+  color: var(--text-secondary);
+
+  & output {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    min-width: 2ch;
+    text-align: right;
+  }
+`;
+
+const Legend = styled.ul`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 4px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-secondary);
+
+  & li {
+    display: flex;
+    align-items: center;
+    column-gap: 8px;
+  }
+  & i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+`;
+
+const legend = [
+  ["Unsorted", "var(--bar)"],
+  ["Comparing", comparisionColor],
+  ["Swapping", swapColor],
+  ["Pivot (quick sort)", pivotColor],
+  ["Sorted", sortedColor],
+];
+
+const iconProps = { size: 16, strokeWidth: 1.5, "aria-hidden": true };
 
 export function Controller() {
 
@@ -67,11 +127,6 @@ export function Controller() {
 
   const [arrayInput, setArrayInput] = useState(sortingArray);
 
-  const startElement = <VscDebugStart onClick={startSorting} />;
-  const pauseElement = <ImPause onClick={pauseAndDelaySorting} />;
-  const resetElement = <VscDebugRestart onClick={resetSorting} />;
-  const disabledPauseElement = <ImPause style={{ color: "#e5e5e5" }} />;
-
   async function pauseAndDelaySorting(){
     pauseSorting();
     setIsPausing(true);
@@ -96,62 +151,84 @@ export function Controller() {
   }
 
   function getProgressButton() {
-    if(isPausing)
-      return disabledPauseElement;
+    const button = (label, icon, onClick) => (
+      <Button
+        id="play-button"
+        variant="contained"
+        color="primary"
+        disableElevation
+        startIcon={icon}
+        onClick={onClick}
+        disabled={!onClick}
+        style={{ minWidth: 104 }}
+      >
+        {label}
+      </Button>
+    );
+    const play = <FiPlay {...iconProps} />;
+    const pause = <FiPause {...iconProps} />;
+
+    if (isPausing) return button("Pause", pause);
 
     switch (progress) {
       case "reset":
-        return startElement;
+        return button("Play", play, startSorting);
       case "start":
-        return pauseElement;
+        return button("Pause", pause, pauseAndDelaySorting);
       case "pause":
-        return startElement;
+        return button("Resume", play, startSorting);
       case "done":
-        return disabledPauseElement;
+        return button("Done", play);
     }
   }
 
   return (
-    <ControlBar>
-      <ArrayBar>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={generate}
-        >
-          Generate
-        </Button>
+    <div>
+      <ControlBar>
+        <ArrayBar>
+          <Button variant="outlined" onClick={generate} startIcon={<FiShuffle {...iconProps} />}>
+            Generate
+          </Button>
 
-        <TextField
-          id="outlined-basic"
-          label="Input"
-          variant="outlined"
-          onChange={(event) => arrayDataChangeHandler(event.target.value)}
-          value={arrayInput}
-          size="small"
-          width="100px"
-          style={{ flexGrow: 1, margin: '0 10px' }}
-        />
-      </ArrayBar>
-      <ExecutionBar>
-        <Slider
-          key={`slider-${speed}`}
-          defaultValue={speed}
-          onChange={(event, value) => setSpeed(value)}
-          aria-labelledby="discrete-slider"
-          valueLabelDisplay="auto"
-          step={1}
-          marks
-          min={1}
-          max={10}
-          style={{ flexGrow: 1, flexBasis: "100%" }}
-        />
+          <TextField
+            id="array-input"
+            label="Array"
+            variant="outlined"
+            onChange={(event) => arrayDataChangeHandler(event.target.value)}
+            value={arrayInput}
+            size="small"
+            style={{ flexGrow: 1 }}
+            inputProps={{ spellCheck: false }}
+          />
+        </ArrayBar>
+        <ExecutionBar>
+          <SpeedGroup>
+            <span id="speed-label">Speed</span>
+            <Slider
+              value={speed}
+              onChange={(event, value) => setSpeed(value)}
+              aria-labelledby="speed-label"
+              step={1}
+              min={1}
+              max={10}
+            />
+            <output>{speed}</output>
+          </SpeedGroup>
 
-        <div style={{ display: "flex", marginLeft: '20px', columnGap: '5px' }}>
           {getProgressButton()}
-          {resetElement}
-        </div>
-      </ExecutionBar>
-    </ControlBar>
+          <Button variant="outlined" onClick={resetSorting} startIcon={<FiRotateCcw {...iconProps} />}>
+            Reset
+          </Button>
+        </ExecutionBar>
+      </ControlBar>
+      <Legend aria-label="Bar colors">
+        {legend.map(([label, color]) => (
+          <li key={label}>
+            <i style={{ background: color }} />
+            {label}
+          </li>
+        ))}
+      </Legend>
+    </div>
   );
 }
