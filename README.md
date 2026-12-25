@@ -56,7 +56,7 @@ Each of the six sorts is run on empty, single, sorted, reversed, all-equal, dupl
 
 ## Performance
 
-With the default and generated array sizes, at least 99.7% of frames in the six-sort view finish within the 60 FPS budget (16.7 ms), including with the CPU slowed down 4×. With 60 bars and a 6× slowdown, 9% of frames run over. Method and full results: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Measure again with `npm run measure:fps` (needs a local Chrome).
+With the default and generated array sizes, at least 99.3% of frames in the six-sort view finish within the 60 FPS budget (16.7 ms), including with the CPU slowed down 4×. With 60 bars and a 6× slowdown, 6% to 10% of frames run over. Method and full results: [docs/PERFORMANCE.md](docs/PERFORMANCE.md). Measure again with `npm run measure:fps` (needs a local Chrome).
 
 ## License
 

@@ -4,9 +4,9 @@ How smoothly the "All six" view (six sorts running at once) animates at top spee
 
 ## Result
 
-With the app's own array sizes (12 bars by default, up to 24 from **Generate**), at least 99.7% of frames finish inside the 16.7 ms a 60 FPS frame allows, both at full CPU speed and with the CPU slowed down 4×.
+With the app's own array sizes (12 bars by default, up to 24 from **Generate**), at least 99.3% of frames finish inside the 16.7 ms a 60 FPS frame allows, both at full CPU speed and with the CPU slowed down 4×.
 
-Under heavier load it starts to drop frames: with the CPU slowed down 6× and 60 bars per sort, 9% of frames take longer than 16.7 ms, and the main thread blocks for 50 ms or more twice in 10 seconds.
+Under heavier load it starts to drop frames: with the CPU slowed down 6× and 60 bars per sort, 6% to 10% of frames take longer than 16.7 ms, and the main thread blocks for 50 ms or more up to 5 times in 10 seconds.
 
 ## Method
 
@@ -22,21 +22,23 @@ The test machine's display runs at 165 Hz, so an unloaded page reaches about 165
 
 ## Results
 
-Chrome 158 headless, AMD Ryzen 9 8940HX, Windows 11, December 2026, against a local production build (`npm run build && npm run serve`).
+Chrome 159 headless, AMD Ryzen 9 8940HX, Windows 11, 26 December 2026, against a local production build (`npm run build && npm run serve`) after the move to Vite 8 and TypeScript. Two runs:
 
 | CPU slowdown | Array size | Avg FPS | p99 frame (ms) | Worst frame (ms) | Frames over 16.7 ms | Long tasks |
 | ------------ | ---------- | ------- | -------------- | ---------------- | ------------------- | ---------- |
-| 1×           | 12         | 165.0   | 6.2            | 6.4              | 0 of 1650           | 0          |
-| 1×           | 24         | 164.6   | 6.2            | 12.1             | 0 of 1646           | 0          |
-| 1×           | 60         | 165.0   | 6.3            | 6.4              | 0 of 1650           | 0          |
-| 4×           | 12         | 162.4   | 12.1           | 24.2             | 4 of 1624           | 0          |
-| 4×           | 24         | 162.7   | 12.1           | 30.4             | 3 of 1627           | 0          |
-| 4×           | 60         | 156.7   | 18.1           | 60.6             | 17 of 1567          | 0          |
-| 6×           | 12         | 145.7   | 24.2           | 42.6             | 40 of 1458          | 0          |
-| 6×           | 24         | 155.8   | 18.1           | 42.2             | 18 of 1558          | 0          |
-| 6×           | 60         | 118.4   | 30.4           | 90.9             | 102 of 1184         | 2          |
+| 1×           | 12         | 165.0   | 6.2            | 6.3 / 6.2        | 0 of 1650 / 0 of 1650     | 0 / 0 |
+| 1×           | 24         | 165.0   | 6.2            | 6.2 / 6.2        | 0 of 1650 / 0 of 1650     | 0 / 0 |
+| 1×           | 60         | 165.0   | 6.2            | 6.2 / 6.6        | 0 of 1650 / 0 of 1650     | 0 / 0 |
+| 4×           | 12         | 157.5 / 159.4 | 12.2     | 24.3 / 30.3      | 11 of 1576 / 11 of 1594   | 0 / 0 |
+| 4×           | 24         | 162.1 / 162.0 | 12.1     | 24.2 / 24.2      | 8 of 1621 / 6 of 1620     | 0 / 0 |
+| 4×           | 60         | 156.2 / 155.6 | 12.2 / 18.2 | 48.5 / 42.5   | 15 of 1562 / 18 of 1557   | 0 / 0 |
+| 6×           | 12         | 136.0 / 129.4 | 24.3 / 30.3 | 48.5 / 54.5   | 49 of 1361 / 77 of 1295   | 0 / 0 |
+| 6×           | 24         | 143.3 / 113.9 | 24.3 / 28.9 | 48.5 / 51.0   | 42 of 1433 / 26 of 1139   | 0 / 0 |
+| 6×           | 60         | 110.7 / 125.8 | 42.4 / 36.3 | 78.7 / 72.9   | 116 of 1108 / 78 of 1259  | 5 / 0 |
 
 The throttled cases vary from run to run, by up to about 2× in the slow-frame count.
+
+**The tooling upgrade did not change this.** The build from before Vite 8 and TypeScript, measured in the same session with runs alternating between the two builds, gave the same picture: 11 to 12 slow frames of about 1600 at 4× with 12 bars, and 95 to 97 at 6× with 60. The earlier figure of 99.7% (Chrome 158, 11 December 2026) did not reproduce on either build today, so this page now reports the lower number.
 
 ## What the redesign changed
 
