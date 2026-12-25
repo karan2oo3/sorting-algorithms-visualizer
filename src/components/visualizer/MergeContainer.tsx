@@ -12,11 +12,11 @@ import { useControls } from "../../common/store";
 
 let swapTime = useControls.getState().swapTime;
 useControls.subscribe(
-  (time) => (swapTime = time),
+  (time: number) => (swapTime = time),
   (state) => state.swapTime
 );
 
-const AnimatedItem = styled(ArrayItem)`
+const AnimatedItem = styled(ArrayItem)<{ distance: number }>`
   animation: ${(props) => swapAnimation(props.distance, swapColor)}
     ${() => swapTime / 1000}s forwards;
 `;
@@ -25,7 +25,11 @@ const MoveItem = styled(ArrayItem)`
   animation: ${moveAnimation()} ${() => swapTime / 1000}s forwards;
 `;
 
-const generateItems = (setItems, source, destination) => {
+const generateItems = (
+  setItems: React.Dispatch<React.SetStateAction<number[]>>,
+  source: number,
+  destination: number,
+) => {
   setItems((items) => {
     const newItems = [...items];
 
@@ -47,6 +51,14 @@ export function MergeContainer({
   sortedIndices,
   compact,
   showValues,
+}: {
+  array: number[];
+  source: number;
+  destination: number;
+  hightlightedIndices: number[];
+  sortedIndices: number[];
+  compact: boolean;
+  showValues: boolean;
 }) {
   const [items, setItems] = useState([...array]);
 
@@ -62,7 +74,7 @@ export function MergeContainer({
 
   const max = Math.max(...items);
 
-  function getColor(i) {
+  function getColor(i: number) {
     if (sortedIndices.includes(i)) return sortedColor;
     if (hightlightedIndices.includes(i)) return comparisionColor;
     return undefined;

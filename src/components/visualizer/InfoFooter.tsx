@@ -22,7 +22,13 @@ const InfoFlex = styled.dl`
   }
 `;
 
-export function InfoFooter({ swapCount, comparisionCount }) {
+export function InfoFooter({
+  swapCount,
+  comparisionCount,
+}: {
+  swapCount: number;
+  comparisionCount: number;
+}) {
   return (
     <InfoFlex>
       <div>

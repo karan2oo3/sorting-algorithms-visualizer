@@ -26,7 +26,7 @@ The Sorting Visualizer project aims to develop a responsive web platform that vi
 
 ## Technologies Used
 
-- React with hooks for the user interface.
+- TypeScript (strict) and React with hooks for the user interface.
 - Styled components and Material UI v4 (themed) for styling and form controls.
 - Geist and Geist Mono type.
 - Zustand, a hooks-based state management library.
@@ -46,12 +46,13 @@ Requires Node.js. Use a clean install: a `node_modules` folder copied from anoth
 npm ci
 npm run dev      # http://localhost:3000
 npm run build    # outputs dist/
+npm run typecheck
 npm test         # the sort tests
 ```
 
 ## Tests
 
-Each of the six sorts is run on empty, single, sorted, reversed, all-equal, duplicate-heavy and seeded random arrays (up to 60 values). The tests check that it sorts, that it only highlights real bars, and that it marks every bar as sorted by the end. For merge sort, they also replay its moves the way the view draws them and check the result. CI runs the tests and the build on every push and pull request.
+Each of the six sorts is run on empty, single, sorted, reversed, all-equal, duplicate-heavy and seeded random arrays (up to 60 values). The tests check that it sorts, that it only highlights real bars, and that it marks every bar as sorted by the end. For merge sort, they also replay its moves the way the view draws them and check the result. CI runs the typecheck, the tests and the build on every push and pull request.
 
 ## Performance
 

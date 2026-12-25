@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useControls } from "../../common/store";
 
-export function Timer({ isAlgoExecutionOver }) {
+export function Timer({ isAlgoExecutionOver }: { isAlgoExecutionOver: boolean }) {
   const [minutes, setMinutes] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [milliSeconds, setMilliSeconds] = useState(0);
@@ -16,8 +16,9 @@ export function Timer({ isAlgoExecutionOver }) {
 
   useEffect(() => {
     if (isAlgoExecutionOver) return;
+    let intervalId: ReturnType<typeof setInterval> | undefined;
     if (progress === "start")
-      var intervalId = setInterval(() => setMilliSeconds((ml) => ml + 1), 100);
+      intervalId = setInterval(() => setMilliSeconds((ml) => ml + 1), 100);
     else if (progress === "reset") resetTimer();
     return () => clearInterval(intervalId);
   }, [progress, isAlgoExecutionOver]);
@@ -37,7 +38,7 @@ export function Timer({ isAlgoExecutionOver }) {
   }, [seconds]);
 
   // milliSeconds counts tenths of a second
-  return `${minutes.toString().padStart(2, 0)}:${seconds
-    .toString()
-    .padStart(2, 0)}.${milliSeconds}`;
+  return (
+    <>{`${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}.${milliSeconds}`}</>
+  );
 }

@@ -6,17 +6,20 @@ import { InfoFooter } from "./InfoFooter";
 import { Timer } from "./Timer";
 import { delay } from "../../common/helper";
 import shallow from "zustand/shallow";
-import { useControls, useData } from "../../common/store";
+import { useControls, useData, type Progress } from "../../common/store";
+import type { Algorithm } from "../../common/config";
+import type { MergeSort } from "../../sortFunctions/MergeSort";
+import type { Steps, SwapSort } from "../../sortFunctions/types";
 
 let compareTime = useControls.getState().compareTime;
 let swapTime = useControls.getState().swapTime;
 
 useControls.subscribe(
-  ([cTime, sTime]) => {
+  ([cTime, sTime]: [number, number]) => {
     compareTime = cTime;
     swapTime = sTime;
   },
-  (state) => [state.compareTime, state.swapTime],
+  (state): [number, number] => [state.compareTime, state.swapTime],
   shallow
 );
 
@@ -55,12 +58,17 @@ export const SortManager = React.memo(function ({
   sortFunction,
   sortingAlgorithmName,
   compact = false,
+}: {
+  array: number[];
+  sortFunction: Algorithm["component"];
+  sortingAlgorithmName: string;
+  compact?: boolean;
 }) {
   const [swapIndices, setSwapIndices] = useState([-1, -1]);
   const [hightlightedIndices, setHightlightedIndices] = useState([-1, -1]);
 
-  const algoArray = useRef([]);
-  const sortedIndices = useRef([]);
+  const algoArray = useRef<number[]>([]);
+  const sortedIndices = useRef<number[]>([]);
   const pivot = useRef(-1);
   const swapCount = useRef(0);
   const comparisionCount = useRef(0);
@@ -68,8 +76,8 @@ export const SortManager = React.memo(function ({
   const isComponentUnMounted = useRef(false);
 
   const markSortngDone = useControls((state) => state.markSortngDone);
-  const progress = useRef("");
-  const sortProgressIterator = useRef(null);
+  const progress = useRef<Progress>("reset");
+  const sortProgressIterator = useRef<Steps<unknown> | null>(null);
 
   async function reset() {
     algoArray.current = [...useData.getState().sortingArray];
@@ -83,14 +91,14 @@ export const SortManager = React.memo(function ({
 
     sortProgressIterator.current =
       sortingAlgorithmName === "MergeSort"
-        ? await sortFunction(algoArray.current, combine, highlight, markSort)
-        : await sortFunction(algoArray.current, swap, highlight, markSort);
+        ? (sortFunction as typeof MergeSort)(algoArray.current, combine, highlight, markSort)
+        : (sortFunction as SwapSort)(algoArray.current, swap, highlight, markSort);
   }
 
   useEffect(() => {
     progress.current = useControls.getState().progress;
     useControls.subscribe(
-      (value) => {
+      (value: Progress) => {
         progress.current = value;
         
         if (progress.current === "start") runAlgo();
@@ -109,7 +117,7 @@ export const SortManager = React.memo(function ({
   }, [array]);
 
   async function runAlgo() {
-    let completion = { done: false };
+    let completion: IteratorResult<void, unknown> | undefined = { done: false, value: undefined };
     while (
       !completion?.done &&
       progress.current === "start" &&
@@ -131,7 +139,7 @@ export const SortManager = React.memo(function ({
     }
   }
 
-  async function swap(i, j) {
+  async function swap(i: number, j: number) {
     let tmp = algoArray.current[i];
     algoArray.current[i] = algoArray.current[j];
     algoArray.current[j] = tmp;
@@ -142,7 +150,7 @@ export const SortManager = React.memo(function ({
     await delay(swapTime);
   }
 
-  async function combine(source, destination) {
+  async function combine(source: number, destination: number) {
     if (source !== destination) {
       swapCount.current += 1;
       setHightlightedIndices([-1, -1]);
@@ -151,15 +159,15 @@ export const SortManager = React.memo(function ({
     }
   }
 
-  async function highlight(indices, p) {
+  async function highlight(indices: number[], p?: number) {
     setSwapIndices([-1, -1]);
     comparisionCount.current += 1;
-    pivot.current = p;
+    pivot.current = p ?? -1;
     setHightlightedIndices(indices);
     await delay(compareTime);
   }
 
-  function markSort(...indices) {
+  function markSort(...indices: number[]) {
     sortedIndices.current.push(...indices);
   }
 

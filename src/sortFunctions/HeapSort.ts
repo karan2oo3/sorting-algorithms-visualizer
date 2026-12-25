@@ -1,24 +1,31 @@
-export async function* HeapSort(array, swap, highlight, markSort) {
+import type { Highlight, MarkSort, Steps, Swap } from './types';
+
+export async function* HeapSort(
+  array: number[],
+  swap: Swap,
+  highlight: Highlight,
+  markSort: MarkSort,
+): Steps {
   let arrLength = array.length;
   for (let i = Math.floor(arrLength / 2) - 1; i >= 0; i--) {
-    yield* await maxHeap(i);
+    yield* maxHeap(i);
   }
 
   for (let i = array.length - 1; i > 0; i--) {
     arrLength--;
     markSort(arrLength);
     yield await swap(0, i);
-    yield* await maxHeap(0);
+    yield* maxHeap(0);
   }
 
   markSort(0);
 
-  async function* maxHeap(i) {
+  async function* maxHeap(i: number): Steps {
     const left = 2 * i + 1;
     const right = 2 * i + 2;
     let max = i;
 
-    const highlightArray = [];
+    const highlightArray: number[] = [];
     if(left < arrLength)
       highlightArray.push(left);
     if(right < arrLength)
@@ -39,7 +46,7 @@ export async function* HeapSort(array, swap, highlight, markSort) {
 
     if (max !== i) {
       yield await swap(i, max);
-      yield* await maxHeap(max);
+      yield* maxHeap(max);
     }
   }
 }
@@ -71,4 +78,3 @@ export async function* HeapSort(array, swap, highlight, markSort) {
 
 // Heap sort is a comparison-based sorting algorithm that works by building a binary heap from the input 
 // array and then repeatedly extracting the maximum element from the heap and placing it at the end of the array.
-

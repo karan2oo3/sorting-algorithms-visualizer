@@ -3,8 +3,9 @@ import { BubbleSort } from "../sortFunctions/BubbleSort";
 import { SelectionSort } from "../sortFunctions/SelectionSort";
 import { InsertionSort } from "../sortFunctions/InsertionSort";
 import { QuickSort } from "../sortFunctions/QuickSort";
-import { HeapSort } from "../sortFunctions/HeapSort.js";
+import { HeapSort } from "../sortFunctions/HeapSort";
 import { MergeSort } from "../sortFunctions/MergeSort";
+import type { SwapSort } from "../sortFunctions/types";
 
 
 // colors setting
@@ -20,8 +21,20 @@ export let compareTime = 500;
 // init array
 export let sortingArray = initArrayForScreenSize();
 
+export interface Algorithm {
+  component: SwapSort | typeof MergeSort;
+  title: string;
+  name: string;
+  best: string;
+  average: string;
+  worst: string;
+  space: string;
+  stable: boolean;
+  about: string;
+}
+
 // Complexities describe these implementations, not textbook variants.
-export const sortingAlgorithms = [
+export const sortingAlgorithms: Algorithm[] = [
   {
     component: BubbleSort,
     title: "Bubble",

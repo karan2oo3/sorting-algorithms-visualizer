@@ -10,7 +10,7 @@ import { useControls } from "../../common/store";
 
 let swapTime = useControls.getState().swapTime;
 useControls.subscribe(
-  (time) => (swapTime = time),
+  (time: number) => (swapTime = time),
   (state) => state.swapTime
 );
 
@@ -24,12 +24,12 @@ import {
   destinationAnimation,
 } from "../../common/styles";
 
-const Source = styled(ArrayItem)`
+const Source = styled(ArrayItem)<{ distance: number }>`
   animation: ${(props) => destinationAnimation(props.distance, swapColor)}
     ${() => swapTime / 1000}s forwards;
 `;
 
-const Destination = styled(ArrayItem)`
+const Destination = styled(ArrayItem)<{ distance: number }>`
   animation: ${(props) => sourceAnimation(props.distance, swapColor)}
     ${() => swapTime / 1000}s forwards;
 `;
@@ -37,7 +37,13 @@ const Destination = styled(ArrayItem)`
 const LABEL_SPACE = 20; // value label height + gap above each bar
 
 // Bar contents shared by every slot: optional value label, then the bar itself.
-export const BarContent = React.memo(function BarContent({ value, max, showValues }) {
+interface BarContentProps {
+  value: number;
+  max: number;
+  showValues: boolean;
+}
+
+export const BarContent = React.memo(function BarContent({ value, max, showValues }: BarContentProps) {
   const ratio = max > 0 ? value / max : 0;
   const reserved = showValues ? LABEL_SPACE : 0;
   return (
@@ -48,7 +54,13 @@ export const BarContent = React.memo(function BarContent({ value, max, showValue
   );
 });
 
-export const Axis = React.memo(function Axis({ length, showValues }) {
+export const Axis = React.memo(function Axis({
+  length,
+  showValues,
+}: {
+  length: number;
+  showValues: boolean;
+}) {
   return (
     <IndexAxis aria-hidden="true">
       {Array.from({ length }, (_, i) => (
@@ -67,10 +79,19 @@ export function ArrayContainer({
   sortedIndices,
   compact,
   showValues,
+}: {
+  array: number[];
+  source: number;
+  destination: number;
+  pivot?: number;
+  highlightIndices: number[];
+  sortedIndices: number[];
+  compact: boolean;
+  showValues: boolean;
 }) {
   const max = Math.max(...array);
 
-  function getColor(i) {
+  function getColor(i: number) {
     if (i === pivot) return pivotColor;
     if (highlightIndices.includes(i)) return comparisionColor;
     if (sortedIndices.includes(i)) return sortedColor;
