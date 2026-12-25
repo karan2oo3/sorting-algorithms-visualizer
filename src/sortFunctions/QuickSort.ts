@@ -1,19 +1,21 @@
+import type { Highlight, MarkSort, Steps, Swap } from './types';
+
 export async function* QuickSort(
-  array,
-  swap,
-  highlight,
-  markSort,
+  array: number[],
+  swap: Swap,
+  highlight: Highlight,
+  markSort: MarkSort,
   low = 0,
-  high = array.length - 1
-) {
+  high = array.length - 1,
+): Steps {
 
   if (low <= high) {
-    let pivot = yield* await partition(array, low, high);
-    yield* await QuickSort(array, swap, highlight, markSort, low, pivot - 1);
-    yield* await QuickSort(array, swap, highlight, markSort, pivot + 1, high);
+    let pivot = yield* partition(array, low, high);
+    yield* QuickSort(array, swap, highlight, markSort, low, pivot - 1);
+    yield* QuickSort(array, swap, highlight, markSort, pivot + 1, high);
   }
 
-  async function* partition(array, low, high) {
+  async function* partition(array: number[], low: number, high: number): Steps<number> {
     let pivot = low;
     let i = low;
     let j = high + 1;

@@ -1,7 +1,7 @@
 import styled, { keyframes } from "styled-components";
 
 // Plot area: bars stand on a baseline over a faint graph-paper grid.
-export const ArrayHolder = styled.div`
+export const ArrayHolder = styled.div<{ compact?: boolean }>`
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -73,7 +73,7 @@ export const IndexAxis = styled.div`
 
 const LIFT = "-12px";
 
-export const swapAnimation = (distance, swapColor) => keyframes`
+export const swapAnimation = (distance: number, swapColor: string) => keyframes`
   0% { color: ${swapColor}; }
   10% { transform: translate(0, 0); color: ${swapColor}; }
   30% { transform: translate(0, ${LIFT}); color: ${swapColor}; }
@@ -88,7 +88,7 @@ export const moveAnimation = () => keyframes`
 `;
 
 // The bar that slides along the baseline.
-export const destinationAnimation = (distance, swapColor) => keyframes`
+export const destinationAnimation = (distance: number, swapColor: string) => keyframes`
   0% { color: ${swapColor}; }
   40% { transform: translate(0, 0); color: ${swapColor}; }
   80% { transform: translate(${-distance * 100}%, 0); color: ${swapColor}; }
@@ -97,7 +97,7 @@ export const destinationAnimation = (distance, swapColor) => keyframes`
 `;
 
 // The bar that lifts, crosses over and sets down.
-export const sourceAnimation = (distance, swapColor) => keyframes`
+export const sourceAnimation = (distance: number, swapColor: string) => keyframes`
   0% { color: ${swapColor}; }
   40% { transform: translate(0, 0); color: ${swapColor}; }
   60% { transform: translate(0, ${LIFT}); color: ${swapColor}; }

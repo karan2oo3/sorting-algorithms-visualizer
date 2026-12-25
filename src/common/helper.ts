@@ -1,4 +1,4 @@
-export function convertInputToArrayString(string) {
+export function convertInputToArrayString(string: string): string {
   string = string.replaceAll(/\s/g, "");
   string = string.replaceAll(/\d{4}/g, "");
   string = string.replaceAll(/\s\s/g, " ");
@@ -8,7 +8,7 @@ export function convertInputToArrayString(string) {
   return string;
 }
 
-export function convertArrayStringToArray(string) {
+export function convertArrayStringToArray(string: string): number[] {
   return string
     .split(",")
     .filter((v) => v !== "")
@@ -23,7 +23,7 @@ export function getScreenWidth(){
   return window.innerWidth;
 }
 
-export function delay(time) {
+export function delay(time: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, time));
 }
 

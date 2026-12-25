@@ -24,8 +24,15 @@ const Empty = styled.p`
   color: var(--text-secondary);
 `;
 
-function TabPanel(props) {
-  const { children, value, index, ...other } = props;
+function TabPanel({
+  children,
+  value,
+  index,
+}: {
+  children: React.ReactNode;
+  value: number;
+  index: number;
+}) {
 
   return (
     <div
@@ -33,7 +40,6 @@ function TabPanel(props) {
       hidden={value !== index}
       id={`scrollable-auto-tabpanel-${index}`}
       aria-labelledby={`scrollable-auto-tab-${index}`}
-      {...other}
       style={{ width: "100%" }}
     >
       {value === index && children}

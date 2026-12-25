@@ -5,20 +5,21 @@ import { InsertionSort } from './InsertionSort';
 import { MergeSort } from './MergeSort';
 import { QuickSort } from './QuickSort';
 import { SelectionSort } from './SelectionSort';
+import type { SwapSort } from './types';
 
-const SWAP_SORTS = { BubbleSort, HeapSort, InsertionSort, QuickSort, SelectionSort };
+const SWAP_SORTS: Record<string, SwapSort> = { BubbleSort, HeapSort, InsertionSort, QuickSort, SelectionSort };
 
 // Seeded so a failure can be reproduced.
-function random(seed) {
+function random(seed: number) {
   return () => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
     return seed / 2 ** 31;
   };
 }
 const next = random(42);
-const randomArray = (n, max = 999) => Array.from({ length: n }, () => Math.floor(next() * max));
+const randomArray = (n: number, max = 999) => Array.from({ length: n }, () => Math.floor(next() * max));
 
-const CASES = {
+const CASES: Record<string, number[]> = {
   empty: [],
   single: [7],
   two: [2, 1],
@@ -33,17 +34,17 @@ const CASES = {
 };
 
 /** Runs a sort the way SortManager does, recording every call it makes. */
-async function run(sort, input) {
+async function run(sort: SwapSort, input: number[]) {
   const array = [...input];
-  const events = { swaps: 0, highlights: [], marked: [] };
-  const swap = async (i, j) => {
+  const events = { swaps: 0, highlights: [] as number[][], marked: [] as number[] };
+  const swap = async (i: number, j: number) => {
     [array[i], array[j]] = [array[j], array[i]];
     events.swaps++;
   };
-  const highlight = async (indices, pivot) => {
+  const highlight = async (indices: number[], pivot?: number) => {
     events.highlights.push(pivot === undefined ? indices : [...indices, pivot]);
   };
-  const markSort = (...indices) => events.marked.push(...indices);
+  const markSort = (...indices: number[]) => events.marked.push(...indices);
 
   const it = sort(array, swap, highlight, markSort);
   let step;
@@ -52,8 +53,8 @@ async function run(sort, input) {
   return { array, events, result: step.value };
 }
 
-const sorted = (xs) => [...xs].sort((a, b) => a - b);
-const indices = (n) => Array.from({ length: n }, (_, i) => i);
+const sorted = (xs: number[]) => [...xs].sort((a, b) => a - b);
+const indices = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 describe.each(Object.entries(SWAP_SORTS))('%s', (_name, sort) => {
   it.each(Object.entries(CASES))('sorts %s', async (_case, input) => {
@@ -70,12 +71,12 @@ describe.each(Object.entries(SWAP_SORTS))('%s', (_name, sort) => {
 
 describe('MergeSort', () => {
   /** combine(source, destination) moves one bar; replay the moves on a copy, as MergeContainer draws them. */
-  async function runMerge(input) {
+  async function runMerge(input: number[]) {
     const shown = [...input];
-    const marked = [];
-    const combine = async (source, destination) => {
+    const marked: number[] = [];
+    const combine = async (source: number, destination: number) => {
       const [bar] = shown.splice(source, 1);
-      shown.splice(destination, 0, bar);
+      shown.splice(destination, 0, bar!);
     };
     const it = MergeSort([...input], combine, async () => {}, (...i) => marked.push(...i));
     let step;

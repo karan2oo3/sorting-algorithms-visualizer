@@ -130,7 +130,7 @@ export function Controller() {
     shallow
   );
 
-  const [arrayInput, setArrayInput] = useState(sortingArray);
+  const [arrayInput, setArrayInput] = useState(sortingArray.join(","));
 
   async function pauseAndDelaySorting(){
     pauseSorting();
@@ -139,7 +139,7 @@ export function Controller() {
     setIsPausing(false);
   }
 
-  function arrayDataChangeHandler(value) {
+  function arrayDataChangeHandler(value: string) {
     const arrayString = convertInputToArrayString(value);
     setArrayInput(arrayString);
 
@@ -150,13 +150,13 @@ export function Controller() {
 
   function generate() {
     const randomArray = getRandomArray();
-    setArrayInput(randomArray);
+    setArrayInput(randomArray.join(","));
     setSortingArray(randomArray);
     resetSorting();
   }
 
   function getProgressButton() {
-    const button = (label, icon, onClick) => (
+    const button = (label: string, icon: React.ReactNode, onClick?: () => void) => (
       <Button
         id="play-button"
         variant="contained"
@@ -211,7 +211,8 @@ export function Controller() {
             <span id="speed-label">Speed</span>
             <Slider
               value={speed}
-              onChange={(event, value) => setSpeed(value)}
+              // A single-thumb slider always reports one number.
+              onChange={(_event, value) => setSpeed(value as number)}
               aria-labelledby="speed-label"
               step={1}
               min={1}

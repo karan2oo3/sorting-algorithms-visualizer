@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import type { Algorithm } from "../common/config";
 
 const Card = styled.section`
   margin-top: 16px;
@@ -73,16 +74,16 @@ const Scroll = styled.div`
   margin: 8px -12px 0;
 `;
 
-const columns = [
+const columns: [keyof Pick<Algorithm, "best" | "average" | "worst" | "space">, string][] = [
   ["best", "Best time"],
   ["average", "Average time"],
   ["worst", "Worst time"],
   ["space", "Extra space"],
 ];
 
-const stableText = (algo) => (algo.stable ? "Yes" : "No");
+const stableText = (algo: Algorithm) => (algo.stable ? "Yes" : "No");
 
-export function AlgoInfo({ algo }) {
+export function AlgoInfo({ algo }: { algo: Algorithm }) {
   return (
     <Card aria-labelledby="algo-info-title">
       <h2 id="algo-info-title">How {algo.title.toLowerCase()} sort works</h2>
@@ -103,7 +104,7 @@ export function AlgoInfo({ algo }) {
   );
 }
 
-export function ComplexityTable({ algorithms }) {
+export function ComplexityTable({ algorithms }: { algorithms: Algorithm[] }) {
   return (
     <Card aria-labelledby="complexity-title">
       <h2 id="complexity-title">Complexity of these implementations</h2>

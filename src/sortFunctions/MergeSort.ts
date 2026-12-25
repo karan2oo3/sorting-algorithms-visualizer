@@ -1,11 +1,13 @@
+import type { Combine, Highlight, MarkSort, Steps } from './types';
+
 export async function* MergeSort(
-  array,
-  combine,
-  highlight,
-  markSort,
+  array: number[],
+  combine: Combine,
+  highlight: Highlight,
+  markSort: MarkSort,
   offSet = 0,
-  finalMerge = true
-) {
+  finalMerge = true,
+): Steps<number[]> {
   if (array.length === 1) {
     if(finalMerge)
       markSort(0);
@@ -16,9 +18,9 @@ export async function* MergeSort(
   const left = array.slice(0, middle);
   const right = array.slice(middle);
 
-  const arr = yield* await merge(
-    yield* await MergeSort(left, combine, highlight, markSort, offSet, false),
-    yield* await MergeSort(right, combine, highlight, markSort, offSet + middle, false),
+  const arr = yield* merge(
+    yield* MergeSort(left, combine, highlight, markSort, offSet, false),
+    yield* MergeSort(right, combine, highlight, markSort, offSet + middle, false),
     offSet,
     offSet + middle,
     finalMerge,
@@ -26,8 +28,15 @@ export async function* MergeSort(
   );
   return arr;
 
-  async function* merge(left, right, off1, off2, finalMerge = false, markSort) {
-    let result = [];
+  async function* merge(
+    left: number[],
+    right: number[],
+    off1: number,
+    off2: number,
+    finalMerge: boolean,
+    markSort: MarkSort,
+  ): Steps<number[]> {
+    const result: number[] = [];
     let leftIndex = 0;
     let rightIndex = 0;
 

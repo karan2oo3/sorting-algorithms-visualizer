@@ -6,7 +6,8 @@
     "build": "vite build",
     "serve": "vite preview",
     "measure:fps": "node scripts/measure-fps.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@material-ui/core": "^4.11.3",
@@ -18,8 +19,12 @@
     "zustand": "^3.5.1"
   },
   "devDependencies": {
+    "@types/react": "17.0.95",
+    "@types/react-dom": "17.0.26",
+    "@types/styled-components": "5.1.36",
     "@vitejs/plugin-react": "6.4.0",
     "puppeteer-core": "26.1.0",
+    "typescript": "6.0.3",
     "vite": "8.4.6",
     "vitest": "5.1.2"
   }
