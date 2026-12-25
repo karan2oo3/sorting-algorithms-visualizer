@@ -1,10 +1,9 @@
-import { defineConfig } from 'vite'
-import reactRefresh from '@vitejs/plugin-react-refresh'
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-// https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [reactRefresh()],
-  build: {
-    target: 'es2018'
-  }
-})
+  plugins: [react()],
+  // Port 3000, as documented in the README (Vite's default is 5173).
+  server: { port: 3000 },
+  test: { include: ['src/**/*.test.{js,ts}'] },
+});
